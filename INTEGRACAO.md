@@ -45,8 +45,9 @@ mesmo login Google, para três coisas:
 
 ## Supabase
 
-- **Tabela:** `supabase/migrations/20261228170000_app_alimentacao_registros.sql`. Depois de
-  aplicar, incluir `app_alimentacao` em **Settings → API → Exposed schemas**.
+- **Tabela:** `supabase/migrations/`, em duas partes: a primeira cria a tabela fechada, a
+  segunda libera o app. Junto com a segunda, incluir `app_alimentacao` em
+  **Settings → API → Exposed schemas**.
 - **Login:** um só. O popup do Firebase devolve o ID token do Google, que abre a sessão do
   Supabase (`src/lib/auth.ts`). O Client ID web do projeto Firebase precisa estar em
   **Authentication → Sign In / Providers → Google → Client IDs**.
