@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { createFirestoreStore } from '../utils/createFirestoreStore';
+import { createCloudStore } from '../utils/createCloudStore';
 
 interface HiddenRecipe {
   id: string;
   hidden_at: string;
 }
 
-const store = createFirestoreStore<HiddenRecipe>(
+const store = createCloudStore<HiddenRecipe>(
   'app-alimentacao:hidden-recipes',
   'hiddenRecipes',
 );

@@ -3,7 +3,7 @@ import type { Ingredient } from '../types/ingredient';
 import { getUserIngredients, useUserIngredients } from './userIngredients';
 import { getHiddenIngredientIds, useHiddenIngredientIds } from './hiddenIngredients';
 
-// Catálogo migrado para Firestore (users/{uid}/userIngredients). Sem catálogo base no app.
+// Catálogo do usuário, no Supabase. Sem catálogo base no app.
 export const seedIngredients: Ingredient[] = [];
 export const allIngredients: Ingredient[] = [];
 

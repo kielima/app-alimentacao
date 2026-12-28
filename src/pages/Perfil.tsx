@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import HeaderSlot from '../components/HeaderSlot';
 import Icon from '../components/Icon';
 import { setUserProfile, useUserProfile } from '../data/userProfile';
-import { useAuth } from '../hooks/useAuth';
+import { useAuthState } from '../contexts/AuthContext';
 import {
   approveUser,
   rejectUser,
@@ -402,7 +402,7 @@ export default function Perfil() {
 }
 
 function AdminSection() {
-  const { state } = useAuth();
+  const { state } = useAuthState();
   const [pending, setPending] = useState<UserRecord[] | null>(null);
   const [busyUid, setBusyUid] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -531,7 +531,7 @@ function BackupSection() {
     const summary = exportSummary(payload);
     const total = Object.values(summary).reduce((a, b) => a + b, 0);
     // Proteção: não deixar exportar um backup vazio. Quase sempre significa que
-    // os dados ainda não carregaram do Firestore ou que está logado na conta
+    // os dados ainda não carregaram do Supabase ou que está logado na conta
     // errada — e um backup vazio é perigoso se for usado depois para restaurar.
     if (total === 0) {
       setExportWarning(

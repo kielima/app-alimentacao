@@ -17,7 +17,9 @@ import {
   where,
   type Unsubscribe,
 } from 'firebase/firestore';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { ADMIN_EMAIL, auth, db, firebaseConfigured, googleProvider } from './firebase';
+import { supabase } from './supabase';
 
 export type AccessStatus = 'pending' | 'approved' | 'rejected';
 
@@ -48,18 +50,72 @@ export function onAuthStateReady(cb: (user: User | null) => void): Unsubscribe {
   return onAuthStateChanged(authInstance, cb);
 }
 
-export async function signInWithGoogle(): Promise<User> {
+/**
+ * Um login só, duas sessões: o popup do Firebase devolve também o ID token do
+ * Google, e esse token abre a sessão do Supabase. Para o Supabase aceitá-lo, o
+ * Client ID web do projeto Firebase precisa estar na lista de Client IDs do
+ * provedor Google (Authentication > Sign In / Providers > Google).
+ */
+export async function signInWithGoogle(): Promise<void> {
   const { authInstance } = requireFirebase();
   if (!googleProvider) {
     throw new Error('Provider Google não configurado.');
   }
-  const cred = await signInWithPopup(authInstance, googleProvider);
-  return cred.user;
+  const result = await signInWithPopup(authInstance, googleProvider);
+  const idToken = GoogleAuthProvider.credentialFromResult(result)?.idToken;
+  if (!idToken) throw new Error('O Google não devolveu o ID token.');
+  const { data, error } = await supabase.auth.signInWithIdToken({
+    provider: 'google',
+    token: idToken,
+  });
+  if (error) throw new Error(`Falha ao entrar no Supabase: ${error.message}`);
+  rememberSupabaseUser(data.user.id, data.user.email);
 }
 
 export async function signOutUser(): Promise<void> {
   const { authInstance } = requireFirebase();
+  forgetSupabaseUser();
+  await supabase.auth.signOut({ scope: 'local' });
   await fbSignOut(authInstance);
+}
+
+const SUPABASE_USER_KEY = 'app-alimentacao:supabase-user';
+
+function rememberSupabaseUser(id: string, email: string | undefined): void {
+  localStorage.setItem(SUPABASE_USER_KEY, JSON.stringify({ id, email }));
+}
+
+function forgetSupabaseUser(): void {
+  localStorage.removeItem(SUPABASE_USER_KEY);
+}
+
+const sameEmail = (a: string | null | undefined, b: string | null | undefined) =>
+  !!a && !!b && a.toLowerCase() === b.toLowerCase();
+
+/**
+ * Último uid do Supabase usado neste aparelho com a mesma conta Google. Permite
+ * abrir o app na hora: sem rede, o Supabase leva cerca de 30 s para desistir de
+ * renovar um token vencido.
+ */
+export function getRememberedSupabaseUserId(email: string | null): string | null {
+  const last = JSON.parse(localStorage.getItem(SUPABASE_USER_KEY) ?? 'null') as {
+    id: string;
+    email?: string;
+  } | null;
+  return last && sameEmail(last.email, email) ? last.id : null;
+}
+
+/**
+ * Uid da sessão do Supabase da mesma conta Google que está no Firebase, ou null
+ * quando é preciso entrar de novo. Lança erro se não deu para conferir (sem rede).
+ */
+export async function getSupabaseUserId(email: string | null): Promise<string | null> {
+  const { data, error } = await supabase.auth.getSession();
+  if (error && isAuthRetryableFetchError(error)) throw error;
+  const user = data.session?.user;
+  if (!user || !sameEmail(user.email, email)) return null;
+  rememberSupabaseUser(user.id, user.email);
+  return user.id;
 }
 
 /**

@@ -95,7 +95,7 @@ export async function parseImportFile(file: File): Promise<ExportPayload> {
  * Backups antigos (versão 1) ainda trazem `pantry`/`shoppingList` em vez de
  * `householdItems`, e os `userIngredients` deles não têm `status`. Faz o mesmo
  * papel de `dispensaMigration.ts`, mas sobre o payload do backup em vez das
- * coleções ao vivo do Firestore — mescla o resultado de volta em `payload.data`
+ * coleções lidas do Firestore — mescla o resultado de volta em `payload.data`
  * antes de rodar os adapters normais.
  */
 function migrateLegacyPayload(payload: ExportPayload): void {

@@ -1,7 +1,7 @@
-import { createFirestoreStore } from '../utils/createFirestoreStore';
+import { createCloudStore } from '../utils/createCloudStore';
 import type { Meal } from '../types/meal';
 
-const store = createFirestoreStore<Meal>('app-alimentacao:user-meals', 'userMeals');
+const store = createCloudStore<Meal>('app-alimentacao:user-meals', 'userMeals');
 
 export const getUserMeals = store.getAll;
 export const getUserMealById = store.getById;

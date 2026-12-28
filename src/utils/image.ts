@@ -1,6 +1,6 @@
 /**
  * Lê um arquivo de imagem, redimensiona no cliente e devolve um data URL JPEG
- * compacto — pequeno o bastante para guardar junto da receita no Firestore
+ * compacto — pequeno o bastante para guardar junto da receita no banco
  * (sem precisar de Firebase Storage). Fotos de receita ficam tipicamente entre
  * ~60 e ~180 KB, bem abaixo do limite de 1 MB por documento.
  */

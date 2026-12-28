@@ -27,7 +27,12 @@ import { upsertUserIngredient, deleteUserIngredient } from '../data/userIngredie
 import { upsertHouseholdItem, deleteHouseholdItem } from '../data/householdItems';
 import { handleScanForPantry } from '../lib/scanActions';
 import { uniqueSlug } from '../utils/slug';
-import { DISPENSA_STATUSES, dispensaStatusLabel, type DispensaStatus } from '../types/dispensaStatus';
+import {
+  deleteConfirmMessage,
+  DISPENSA_STATUSES,
+  dispensaStatusLabel,
+  type DispensaStatus,
+} from '../types/dispensaStatus';
 
 const expiryChips: { value: ExpiryFilter; label: string; icon: string | null }[] = [
   { value: 'todos', label: 'Todos', icon: null },
@@ -99,7 +104,7 @@ export default function Dispensa() {
   };
 
   const removeItem = (item: DispensaItem) => {
-    if (!confirm(`Apagar "${itemDisplayName(item)}"? Esta ação não pode ser desfeita.`)) return;
+    if (!confirm(deleteConfirmMessage(itemDisplayName(item), item.data.status))) return;
     if (item.kind === 'ingredient') deleteUserIngredient(item.data.id);
     else deleteHouseholdItem(item.data.id);
     setActionItemKey(null);

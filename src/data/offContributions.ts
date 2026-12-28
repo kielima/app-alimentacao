@@ -1,7 +1,7 @@
-import { createFirestoreStore } from '../utils/createFirestoreStore';
+import { createCloudStore } from '../utils/createCloudStore';
 import type { OffContributionDraft } from '../types/offContribution';
 
-const store = createFirestoreStore<OffContributionDraft>(
+const store = createCloudStore<OffContributionDraft>(
   'app-alimentacao:off-contributions',
   'offContributions',
 );

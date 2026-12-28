@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { createFirestoreStore } from '../utils/createFirestoreStore';
+import { createCloudStore } from '../utils/createCloudStore';
 import type { RecipeCategoryDef } from '../types/recipe';
 
 export type RecipeCategory = RecipeCategoryDef;
 
 /**
- * Categorias semeadas por padrão para novos usuários. São gravadas no Firestore
+ * Categorias semeadas por padrão para novos usuários. São gravadas no Supabase
  * do usuário na primeira vez e, a partir daí, ficam totalmente editáveis e
  * apagáveis como qualquer categoria criada por ele.
  */
@@ -43,7 +43,7 @@ export const CATEGORY_ICON_OPTIONS: string[] = [
   'tag',
 ];
 
-const store = createFirestoreStore<RecipeCategory>(
+const store = createCloudStore<RecipeCategory>(
   'app-alimentacao:user-recipe-categories',
   'recipeCategories',
 );
@@ -53,7 +53,7 @@ let seedChecked = false;
 
 /**
  * Semeia as categorias padrão uma única vez, apenas depois que o estado real do
- * Firestore chegou (para não recriar categorias que o usuário já apagou).
+ * servidor chegou (para não recriar categorias que o usuário já apagou).
  */
 function ensureSeeded(): void {
   if (seedChecked) return;
