@@ -3,7 +3,7 @@ import type { Recipe } from '../types/recipe';
 import { getUserRecipes, getUserRecipeById, useUserRecipes } from './userRecipes';
 import { getHiddenRecipeIds, useHiddenRecipeIds } from './hiddenRecipes';
 
-// Catálogo migrado para Firestore (users/{uid}/recipes). Sem catálogo base no app.
+// Catálogo do usuário, no Supabase. Sem catálogo base no app.
 export const seedRecipes: Recipe[] = [];
 
 // Categorias agora são dados do usuário (editáveis/criáveis) — ver `recipeCategories.ts`.

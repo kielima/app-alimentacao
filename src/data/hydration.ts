@@ -7,8 +7,8 @@ import { createFirestoreDocStore } from '../utils/createFirestoreDocStore';
 // (número), ambos no formato envelope `{ json: "<JSON>" }`. Como os dois apps
 // usam o MESMO projeto/uid, aqui lemos/escrevemos exatamente esses docs — assim
 // um copo registrado aqui aparece na barra de água do ritual ao vivo, e
-// vice-versa. NÃO usamos o createFirestoreStore (que grava coleções
-// estruturadas): precisamos do mesmo envelope `{ json }` do ritual.
+// vice-versa. NÃO usamos o createCloudStore (que grava no
+// Supabase): precisamos do mesmo envelope `{ json }` do ritual.
 
 export type AguaIngerida = Record<string, number>; // 'YYYY-MM-DD' → ml
 

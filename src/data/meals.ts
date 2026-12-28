@@ -1,7 +1,7 @@
 import type { Meal } from '../types/meal';
 import { getUserMeals, getUserMealById, useUserMeals } from './userMeals';
 
-// Catálogo migrado para Firestore (users/{uid}/userMeals). Sem catálogo base no app.
+// Catálogo do usuário, no Supabase. Sem catálogo base no app.
 export const seedMeals: Meal[] = [];
 
 export function getAllMeals(): Meal[] {

@@ -14,7 +14,7 @@ import { useAllMeals } from '../data/meals';
 import { getMealSlots } from '../types/meal';
 import type { MealItemRef } from '../types/meal';
 import { MEAL_TYPES } from '../types/mealPlan';
-import { DISPENSA_STATUSES, dispensaStatusLabel } from '../types/dispensaStatus';
+import { deleteConfirmMessage, DISPENSA_STATUSES, dispensaStatusLabel } from '../types/dispensaStatus';
 import { ingredientNutritionSource, ingredientStatus, type NutritionPer100 } from '../types/ingredient';
 
 const macroLabels: { key: keyof NutritionPer100; label: string; unit: string }[] = [
@@ -63,13 +63,13 @@ export default function IngredienteDetalhe() {
 
   const handleDelete = () => {
     if (!id) return;
-    const isUser = !!getUserIngredientById(id);
+    const own = getUserIngredientById(id);
     const isSeed = isSeedIngredient(id);
     const msg = isSeed
       ? 'Apagar este ingrediente? (Ingredientes padrão ficam ocultos e podem ser restaurados depois.)'
-      : 'Apagar este ingrediente? Esta ação não pode ser desfeita.';
+      : deleteConfirmMessage(own?.name ?? 'este ingrediente', own?.status);
     if (!confirm(msg)) return;
-    if (isUser) deleteUserIngredient(id);
+    if (own) deleteUserIngredient(id);
     if (isSeed) hideIngredient(id);
     navigate('/dispensa');
   };

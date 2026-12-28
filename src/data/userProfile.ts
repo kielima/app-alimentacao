@@ -1,34 +1,35 @@
-import { serverTimestamp } from 'firebase/firestore';
-import { createFirestoreDocStore } from '../utils/createFirestoreDocStore';
+import { useMemo } from 'react';
+import { PERFIL_ID } from '../lib/collections';
+import { createCloudStore } from '../utils/createCloudStore';
 import type { UserProfile } from '../types/userProfile';
 
-const store = createFirestoreDocStore<UserProfile>({
-  storageKey: 'app-alimentacao:user-profile',
-  collection: 'profile',
-  docId: 'main',
-  pick: (raw) => {
-    if (!raw) return null;
-    const profile = (raw as { profile?: UserProfile }).profile;
-    return profile ?? null;
-  },
-  merge: (profile) => ({
-    profile: { ...profile, updatedAt: new Date().toISOString() },
-    updatedAt: serverTimestamp(),
-  }),
-});
+// Coleção de uma linha só. O cache antigo (chave `user-profile`) guardava o
+// perfil solto, sem id, por isso a chave é outra.
+const store = createCloudStore<UserProfile & { id: string }>(
+  'app-alimentacao:user-profile-v2',
+  'userProfile',
+);
+
+function withoutId(row: (UserProfile & { id: string }) | undefined): UserProfile | null {
+  if (!row) return null;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id: _id, ...profile } = row;
+  return profile;
+}
 
 export function getUserProfile(): UserProfile | null {
-  return store.get();
+  return withoutId(store.getById(PERFIL_ID));
 }
 
 export function setUserProfile(profile: UserProfile): void {
-  store.set(profile);
+  store.upsert({ ...profile, updatedAt: new Date().toISOString(), id: PERFIL_ID });
 }
 
 export function patchUserProfile(partial: Partial<UserProfile>): void {
-  store.patch(partial);
+  setUserProfile({ ...(getUserProfile() ?? ({} as UserProfile)), ...partial });
 }
 
 export function useUserProfile(): UserProfile | null {
-  return store.useValue();
+  const rows = store.useAll();
+  return useMemo(() => withoutId(rows.find((r) => r.id === PERFIL_ID)), [rows]);
 }

@@ -1,11 +1,3 @@
-import { useEffect } from 'react';
-import { createFirestoreStore } from '../utils/createFirestoreStore';
-import {
-  useUserIngredients,
-  upsertUserIngredient,
-  isUserIngredientsHydrated,
-} from '../data/userIngredients';
-import { upsertHouseholdItem } from '../data/householdItems';
 import type { Ingredient } from '../types/ingredient';
 import type { HouseholdItem } from '../types/household';
 import type { DispensaStatus } from '../types/dispensaStatus';
@@ -147,53 +139,4 @@ export function migrateLegacyDispensaData(
   ];
 
   return { updatedIngredients, householdItems };
-}
-
-// Stores legados, mantidos só para a migração ler/esvaziar `pantry` e
-// `shoppingList` uma vez — não são mais re-exportados/usados no resto do app.
-const legacyPantryStore = createFirestoreStore<LegacyPantryItem>('app-alimentacao:pantry', 'pantry');
-const legacyShoppingStore = createFirestoreStore<LegacyShoppingItem>(
-  'app-alimentacao:shopping-list',
-  'shoppingList',
-);
-
-/**
- * Roda a migração assim que ingredientes + as duas coleções legadas estiverem
- * hidratadas, sempre que `pantry`/`shoppingList` (do usuário atual) tiverem
- * algo pra migrar. Grava os ingredientes/itens de casa atualizados e esvazia
- * as duas coleções — a partir daí vira no-op (idempotente), inclusive se o
- * usuário trocar de conta (não usa nenhuma flag "já rodei" fora do estado das
- * próprias coleções, então funciona de novo para uma conta diferente que
- * ainda tenha dados a migrar). Chame no nível do App, para um usuário
- * autenticado e aprovado.
- */
-export function useDispensaMigration(): void {
-  const ingredients = useUserIngredients();
-  const pantryItems = legacyPantryStore.useAll();
-  const shoppingItems = legacyShoppingStore.useAll();
-
-  useEffect(() => {
-    if (
-      !isUserIngredientsHydrated() ||
-      !legacyPantryStore.isHydrated() ||
-      !legacyShoppingStore.isHydrated()
-    ) {
-      return;
-    }
-    // Nada a migrar: ou já rodou antes (coleções vazias), ou o usuário nunca
-    // teve dados nelas. Ingredientes sem `status` seguem tratados como
-    // 'backlog' pelo fallback de leitura (`ingredientStatus`), sem precisar
-    // gravar o campo explicitamente aqui.
-    if (pantryItems.length === 0 && shoppingItems.length === 0) return;
-
-    const { updatedIngredients, householdItems } = migrateLegacyDispensaData(
-      ingredients,
-      pantryItems,
-      shoppingItems,
-    );
-    for (const ing of updatedIngredients) upsertUserIngredient(ing);
-    for (const item of householdItems) upsertHouseholdItem(item);
-    legacyPantryStore.replace([]);
-    legacyShoppingStore.replace([]);
-  }, [ingredients, pantryItems, shoppingItems]);
 }

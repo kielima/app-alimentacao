@@ -1,6 +1,7 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
 import {
+  connectFirestoreEmulator,
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
@@ -42,6 +43,10 @@ if (firebaseConfigured) {
     // definidos.
     ignoreUndefinedProperties: true,
   });
+  if (import.meta.env.VITE_FIREBASE_EMULATORS === 'true') {
+    connectAuthEmulator(_auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    connectFirestoreEmulator(_db, '127.0.0.1', 8080);
+  }
   _googleProvider = new GoogleAuthProvider();
   _googleProvider.setCustomParameters({ prompt: 'select_account' });
 } else if (import.meta.env.DEV) {

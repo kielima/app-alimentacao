@@ -1,4 +1,4 @@
-import { createFirestoreStore } from '../utils/createFirestoreStore';
+import { createCloudStore } from '../utils/createCloudStore';
 import type {
   DayPlan,
   DayOfWeek,
@@ -10,7 +10,7 @@ import type {
 } from '../types/mealPlan';
 import { mealTypesForPlan, planKey } from '../types/mealPlan';
 
-const store = createFirestoreStore<DayPlan>('app-alimentacao:meal-plan', 'mealPlan');
+const store = createCloudStore<DayPlan>('app-alimentacao:meal-plan', 'mealPlans');
 
 export const getMealPlans = store.getAll;
 export const getMealPlanByKey = (day: DayOfWeek, plan: PlanType): DayPlan | undefined =>

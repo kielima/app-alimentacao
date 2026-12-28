@@ -26,8 +26,7 @@ import MercadoForm from './pages/MercadoForm';
 import Perfil from './pages/Perfil';
 import Pendencias from './pages/Pendencias';
 import { useTheme } from './hooks/useTheme';
-import { useAuth } from './hooks/useAuth';
-import { useDispensaMigration } from './lib/dispensaMigration';
+import { useAuthState } from './contexts/AuthContext';
 import { PlanoProvider, usePlano } from './contexts/PlanoContext';
 import { DAYS_OF_WEEK, todayDayOfWeek, type DayOfWeek, type PlanType } from './types/mealPlan';
 import { setPlanTypeForDay, useTiposTreino } from './data/treino';
@@ -128,8 +127,7 @@ const BACK_ROUTE_PATTERN = /^\/(ingredientes|receitas|refeicoes)\/[^/]+/;
 
 export default function App() {
   useTheme();
-  const { state, signIn, signOut, signInError, signingIn } = useAuth();
-  useDispensaMigration();
+  const { state, signIn, signOut, signInError, signingIn } = useAuthState();
   const location = useLocation();
   const isPlano = location.pathname === '/plano';
   const showBack = BACK_ROUTE_PATTERN.test(location.pathname);

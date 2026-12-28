@@ -8,6 +8,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          supabase: ['@supabase/supabase-js'],
           react: ['react', 'react-dom', 'react-router-dom'],
         },
       },

@@ -1,7 +1,7 @@
-import { createFirestoreStore } from '../utils/createFirestoreStore';
+import { createCloudStore } from '../utils/createCloudStore';
 import type { Market } from '../types/market';
 
-const store = createFirestoreStore<Market>('app-alimentacao:markets', 'markets');
+const store = createCloudStore<Market>('app-alimentacao:markets', 'markets');
 
 export const getMarkets = store.getAll;
 export const getMarket = store.getById;

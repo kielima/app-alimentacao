@@ -55,8 +55,8 @@ export default function PendingScreen({ user, mode = 'pending', message, onSignO
               </pre>
             )}
             <p className="mt-2 text-xs text-zinc-500">
-              Verifique se as Firestore rules foram publicadas e se o provedor
-              Google está habilitado no Firebase Console.
+              Seus dados não foram alterados. Confira a internet e abra o app de
+              novo; se continuar, saia e entre outra vez.
             </p>
           </>
         )}

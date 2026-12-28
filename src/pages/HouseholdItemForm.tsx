@@ -12,7 +12,7 @@ import {
 import { useAllIngredients } from '../data/ingredients';
 import { useMarkets } from '../data/markets';
 import { UNIT_OPTIONS } from '../utils/units';
-import { DISPENSA_STATUSES, type DispensaStatus } from '../types/dispensaStatus';
+import { deleteConfirmMessage, DISPENSA_STATUSES, type DispensaStatus } from '../types/dispensaStatus';
 import type { HouseholdItem } from '../types/household';
 
 interface FormState {
@@ -130,7 +130,7 @@ export default function HouseholdItemForm() {
 
   const handleDelete = () => {
     if (!original) return;
-    if (!confirm(`Remover "${original.raw_text}" da dispensa?`)) return;
+    if (!confirm(deleteConfirmMessage(original.raw_text, original.status))) return;
     deleteHouseholdItem(original.id);
     navigate('/dispensa');
   };
